@@ -40,6 +40,21 @@
 	<PropertyGroup Condition="'$(GITHUB_ACTIONS)' == 'true' Or '$(TF_BUILD)' == 'true'">
 		<ContinuousIntegrationBuild>true</ContinuousIntegrationBuild>
 	</PropertyGroup>
+	<!--
+		SourceLink (Microsoft.Build.Tasks.Git) depends on System.IO.Hashing, whose
+		build assets only support net8.0 and later, so MSBuild
+		emits a TFM support warning when the netcoreapp2.0 compat shim is
+		resolved
+		while building the legacy target frameworks below. SourceLink is a
+		build-time-only dependency (PrivateAssets="All"), it never ships to
+		consumers, and the hashing code runs inside the modern MSBuild host
+		process, so the warning is noise for these four targets. The property is
+		scoped by TargetFramework condition, so the warning stays enabled on
+		net8.0 and later, on netstandard, and for every other package.
+	-->
+	<PropertyGroup Condition="'$(TargetFramework)' == 'netcoreapp3.1' Or '$(TargetFramework)' == 'net5.0' Or '$(TargetFramework)' == 'net6.0' Or '$(TargetFramework)' == 'net7.0'">
+		<SuppressTfmSupportBuildWarnings>true</SuppressTfmSupportBuildWarnings>
+	</PropertyGroup>
 	<ItemGroup>
 		<PackageReference Include="Microsoft.SourceLink.AzureRepos.Git" Version="10.0.303" PrivateAssets="All" />
 		<PackageReference Include="Microsoft.SourceLink.GitHub" Version="10.0.303" PrivateAssets="All" />
