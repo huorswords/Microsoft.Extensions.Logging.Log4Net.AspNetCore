@@ -194,7 +194,16 @@ The .NET 8 findings are dependency issues, not an end-of-support framework findi
 
 ## GitHub Actions deployment
 
-The documented release workflow runs in GitHub Actions. It builds, tests, and packs the NuGet package on `main` and on manual dispatch.
+The release workflow builds, tests, and packs the NuGet package on `main`, on version tags, and on manual dispatch. A version tag publishes the `.nupkg` and `.snupkg` to NuGet.org after verifying that the tag name matches the package version.
+
+Publishing uses [NuGet.org Trusted Publishing](https://www.nuget.org/account/trustedpublishing), so no long-lived NuGet API key is stored in GitHub. Configure one trusted publishing policy for this repository with these values:
+
+* Repository owner: `huorswords`
+* Repository: `Microsoft.Extensions.Logging.Log4Net.AspNetCore`
+* Workflow file: `deploy.yml`
+* Environment: leave empty unless the workflow is changed to use a GitHub environment
+* Policy owner: `HuorSwords` or the NuGet.org organization that owns the package
+* Package ID glob: `Microsoft.Extensions.Logging.Log4Net.AspNetCore`
 
 If you want assembly signing to remain enabled in GitHub, add these repository secrets:
 

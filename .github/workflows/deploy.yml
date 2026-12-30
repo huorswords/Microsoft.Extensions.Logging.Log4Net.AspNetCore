@@ -5,6 +5,9 @@ on:
   push:
     branches:
       - main
+    # A version tag (e.g. 11.0.0) pushes the packed package to nuget.org.
+    tags:
+      - '*.*.*'
 
 env:
   SOLUTION_PATH: ./src/Microsoft.Extensions.Logging.Log4net.sln
@@ -16,6 +19,9 @@ jobs:
     runs-on: windows-latest
     permissions:
       contents: read
+      # Required for NuGet.org Trusted Publishing: issues the OIDC token that NuGet/login
+      # exchanges for a short-lived (1h, single-use) API key. No long-lived secret stored.
+      id-token: write
     steps:
       - name: 🛎 Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -86,3 +92,39 @@ jobs:
         with:
           name: nuget
           path: ./artifacts/*
+
+      # Publish to nuget.org only for version tags, never for branch pushes or manual runs.
+      - name: "🚧 Guard: tag must match package version"
+        if: github.ref_type == 'tag'
+        shell: pwsh
+        run: |
+          $csproj = 'src/Microsoft.Extensions.Logging.Log4Net.AspNetCore/Microsoft.Extensions.Logging.Log4Net.AspNetCore.csproj'
+          $ver = [regex]::Match((Get-Content $csproj -Raw), '<Version>\s*([0-9][^<]*)</Version>').Groups[1].Value
+          if ($env:GITHUB_REF_NAME -ne $ver) {
+            Write-Error "Tag '$($env:GITHUB_REF_NAME)' does not match package version '$ver'. Aborting publish."
+            exit 1
+          }
+          Write-Host "Tag matches package version $ver"
+
+      - name: NuGet login (Trusted Publishing)
+        if: github.ref_type == 'tag'
+        uses: NuGet/login@8d196754b4036150537f80ac539e15c2f1028841 # v1.2.0
+        id: login
+        with:
+          user: HuorSwords # nuget.org account that owns the package; must match the trusted publishing policy
+
+      - name: 📤 Publish to NuGet
+        if: github.ref_type == 'tag'
+        env:
+          # Short-lived, single-use key from the OIDC exchange above (valid 1h).
+          NUGET_API_KEY: ${{ steps.login.outputs.NUGET_API_KEY }}
+        shell: pwsh
+        run: |
+          $version = "$env:GITHUB_REF_NAME"
+          if ([string]::IsNullOrWhiteSpace($env:NUGET_API_KEY)) {
+            Write-Error "NuGet Trusted Publishing login failed. Check the policy at https://www.nuget.org/account/trustedpublishing"
+            exit 1
+          }
+          dotnet nuget push "./artifacts/Microsoft.Extensions.Logging.Log4Net.AspNetCore.$version.nupkg" --source https://api.nuget.org/v3/index.json --api-key "$env:NUGET_API_KEY" --skip-duplicate
+          dotnet nuget push "./artifacts/Microsoft.Extensions.Logging.Log4Net.AspNetCore.$version.snupkg" --source https://api.nuget.org/v3/index.json --api-key "$env:NUGET_API_KEY" --skip-duplicate
+          Write-Host "Published Microsoft.Extensions.Logging.Log4Net.AspNetCore $version to nuget.org"
