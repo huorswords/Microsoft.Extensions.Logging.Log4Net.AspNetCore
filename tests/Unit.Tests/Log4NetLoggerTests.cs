@@ -692,7 +692,7 @@ namespace Unit.Tests
             using (sut.BeginScope(("SpanId", (int)1)))
             using (sut.BeginScope(("SpanId", (long)2)))
             using (sut.BeginScope(("SpanId", (short)3)))
-            using (sut.BeginScope(("SpanId", (decimal)4.1)))
+            using (sut.BeginScope(("SpanId", 4.1m)))
             using (sut.BeginScope(("SpanId", (double)4.2)))
             using (sut.BeginScope(("SpanId", (float)4.3)))
             using (sut.BeginScope(("SpanId", (uint)5)))
