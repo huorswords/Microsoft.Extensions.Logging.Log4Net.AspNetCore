@@ -125,6 +125,6 @@ jobs:
             Write-Error "NuGet Trusted Publishing login failed. Check the policy at https://www.nuget.org/account/trustedpublishing"
             exit 1
           }
+          # dotnet nuget push also publishes the adjacent .snupkg automatically.
           dotnet nuget push "./artifacts/Microsoft.Extensions.Logging.Log4Net.AspNetCore.$version.nupkg" --source https://api.nuget.org/v3/index.json --api-key "$env:NUGET_API_KEY" --skip-duplicate
-          dotnet nuget push "./artifacts/Microsoft.Extensions.Logging.Log4Net.AspNetCore.$version.snupkg" --source https://api.nuget.org/v3/index.json --api-key "$env:NUGET_API_KEY" --skip-duplicate
           Write-Host "Published Microsoft.Extensions.Logging.Log4Net.AspNetCore $version to nuget.org"
