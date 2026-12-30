@@ -7,6 +7,12 @@ Thanks to [@anuraj](https://github.com/anuraj) for this [original blog post](htt
 [![Release Build](https://github.com/huorswords/Microsoft.Extensions.Logging.Log4Net.AspNetCore/actions/workflows/deploy.yml/badge.svg)](https://github.com/huorswords/Microsoft.Extensions.Logging.Log4Net.AspNetCore/actions/workflows/deploy.yml)
 [![NuGet](https://img.shields.io/nuget/dt/Microsoft.Extensions.Logging.Log4net.AspNetCore.svg)](https://www.nuget.org/packages/Microsoft.Extensions.Logging.Log4Net.AspNetCore/)
 
+## Supported target frameworks
+
+The library ships framework-specific assets for `netcoreapp3.1`, `net5.0`, `net6.0`, `net7.0`, `net8.0`, `net9.0`, `net10.0` and `net11.0`, plus `netstandard2.0` and `netstandard2.1` for any other .NET implementation (including .NET Framework 4.6.2 and later and Mono). Applications on a runtime without an explicit target, such as .NET Core 2.x, consume the `netstandard2.0` asset.
+
+Adding a new target framework never removes the previous ones, so upgrade to the latest package version is safe for applications that still run on an older runtime.
+
 ## Getting started
 
 * Install the package or reference the project into your asp.net core application.
